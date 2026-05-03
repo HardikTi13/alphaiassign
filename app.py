@@ -87,7 +87,9 @@ st.markdown("""
     .stApp { background-color: #0B0E11 !important; }
     section[data-testid="stSidebar"] { display: none !important; }
     header[data-testid="stHeader"] { display: none !important; }
-    .block-container { padding-top: 0 !important; max-width: 100% !important; padding-left: 1rem !important; padding-right: 1rem !important; }
+    .block-container { padding-top: 0 !important; max-width: 100% !important; padding-left: 1rem !important; padding-right: 1rem !important; padding-bottom: 0 !important; }
+    .block-container > div { gap: 0.5rem !important; }
+    .element-container { margin-bottom: 0 !important; }
     div[data-testid="stMetric"] { background: transparent !important; border: none !important; padding: 0 !important; box-shadow: none !important; }
     div[data-testid="stMetric"] label { display: none !important; }
     div[data-testid="stMetric"] [data-testid="stMetricValue"] { display: none !important; }
@@ -332,12 +334,6 @@ with col_chart:
     <div class="chart-header">
         <div style="display:flex;align-items:center;gap:12px;">
             <span class="chart-title">95% Confidence Interval Forecast</span>
-            <div>
-                <span class="tf-btn">1m</span>
-                <span class="tf-btn active">1h</span>
-                <span class="tf-btn">4h</span>
-                <span class="tf-btn">1d</span>
-            </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
