@@ -238,9 +238,6 @@ st.markdown("""
         <span class="brand">AlphaI</span>
         <nav style="display:flex;align-items:center;">
             <a class="active" href="#">Dashboard</a>
-            <a class="inactive" href="#">Backtests</a>
-            <a class="inactive" href="#">Leaderboard</a>
-            <a class="inactive" href="#">Docs</a>
         </nav>
     </div>
     <div style="display:flex;align-items:center;gap:12px;">
@@ -265,7 +262,7 @@ with c1:
     st.markdown(f"""
     <div class="metric-card">
         <div class="metric-label">Backtest Coverage</div>
-        <div class="metric-value cyan">{cov_val:.2f}</div>
+        <div class="metric-value cyan">{cov_val:.4f}</div>
         <div class="metric-bar"><div class="metric-bar-fill" style="width:{cov_pct:.0f}%"></div></div>
     </div>
     """, unsafe_allow_html=True)
@@ -415,13 +412,6 @@ with col_chart:
 # ─── Prediction History (Right Column) ───────────────────────────────────────
 
 with col_hist:
-    st.markdown("""
-    <div class="hist-header">
-        <span class="hist-title">Prediction History</span>
-        <span style="font-size:10px;color:#859399;">Recent Cycles</span>
-    </div>
-    """, unsafe_allow_html=True)
-
     # Persistence: load, update, save
     history = load_prediction_history()
     update_history_with_actuals(history, df)
@@ -449,7 +439,7 @@ with col_hist:
 
     save_prediction_history(history)
 
-    # Build history table HTML
+    # Build history table rows
     rows_html = ""
     for entry in reversed(history[-15:]):
         t = entry.get("target_time", "?")
@@ -474,38 +464,21 @@ with col_hist:
             badge = '<span class="badge-pending">PENDING</span>'
 
         rows_html += f"""
-        <tr>
-            <td class="time-col">{t_display}</td>
-            <td>{range_str}</td>
-            <td class="price-col">{actual_str}</td>
-            <td style="text-align:right">{badge}</td>
-        </tr>"""
+            <tr>
+                <td class="time-col">{t_display}</td>
+                <td>{range_str}</td>
+                <td class="price-col">{actual_str}</td>
+                <td style="text-align:right">{badge}</td>
+            </tr>"""
 
-    st.markdown(f"""
-    <div style="max-height:420px;overflow-y:auto;background:#1A2123;border:1px solid #3C494E;border-top:none;">
-        <table class="hist-table">
-            <thead><tr>
-                <th>Time</th>
-                <th>Predicted Range</th>
-                <th>Result</th>
-                <th style="text-align:right">Status</th>
-            </tr></thead>
-            <tbody>{rows_html}</tbody>
-        </table>
-    </div>
-    """, unsafe_allow_html=True)
-
-    # Coverage stat
+    # Coverage footer
     resolved = [e for e in history if e.get("actual") is not None]
+    footer_html = ""
     if resolved:
         hist_cov = sum(1 for e in resolved if e.get("hit")) / len(resolved)
-        st.markdown(f"""
-        <div style="background:#1A2123;border:1px solid #3C494E;border-top:none;padding:8px 12px;">
-            <span style="font-size:10px;color:#848E9C;">
-                {len(resolved)} resolved · Coverage: {hist_cov:.1%} · Total: {len(history)}
-            </span>
-        </div>
-        """, unsafe_allow_html=True)
+        footer_html = f'<div style="padding:8px 12px;border-top:1px solid #3C494E;margin-top:auto;"><span style="font-size:10px;color:#848E9C;">{len(resolved)} resolved · Coverage: {hist_cov:.1%} · Total: {len(history)}</span></div>'
+
+    st.markdown(f"""<div style="height:496px;display:flex;flex-direction:column;background:#1A2123;border:1px solid #3C494E;"><div class="hist-header"><span class="hist-title">Prediction History</span><span style="font-size:10px;color:#859399;">Recent Cycles</span></div><div style="flex:1;overflow-y:auto;"><table class="hist-table"><thead><tr><th>Time</th><th>Predicted Range</th><th>Result</th><th style="text-align:right">Status</th></tr></thead><tbody>{rows_html}</tbody></table></div>{footer_html}</div>""", unsafe_allow_html=True)
 
 # ─── Footer ──────────────────────────────────────────────────────────────────
 
